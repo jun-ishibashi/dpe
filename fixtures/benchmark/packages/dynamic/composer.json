@@ -1,0 +1,10 @@
+{
+  "name": "dpe-fixture/dynamic",
+  "version": "1.0.0",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Dpe\\Fixture\\Dynamic\\": "src/"
+    }
+  }
+}

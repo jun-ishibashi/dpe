@@ -1,0 +1,76 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/../src/Inventory.php';
+require __DIR__ . '/../src/TextReport.php';
+
+try {
+    $arguments = array_slice($argv, 1);
+    $command = array_shift($arguments);
+    if ($command === '--version' && $arguments === []) {
+        echo 'Dependency Purpose Explorer ', Dpe\Inventory::VERSION, PHP_EOL;
+        exit(0);
+    }
+    if ($command === null || in_array($command, ['--help', '-h'], true)
+        || (in_array($command, ['scan', 'inspect', 'impact'], true) && in_array($arguments, [['--help'], ['-h']], true))) {
+        echo "Usage: dpe scan [--format=json|text] [--project=DIR] [--include-source]\n";
+        echo "       dpe inspect vendor/package [--format=json|text] [--project=DIR] [--include-source]\n";
+        echo "       dpe impact vendor/package --change=drop-direct [--format=json|text] [--project=DIR] [--after=DIR]\n";
+        echo "       dpe --version\n";
+        echo "Reads composer.json, composer.lock and supported Laravel config files. Default format: json for scan/inspect, text for impact.\nUse --include-source to also inspect PHP files in app/ and routes/.\n";
+        exit(0);
+    }
+
+    $package = in_array($command, ['inspect', 'impact'], true) ? array_shift($arguments) : null;
+    if (!in_array($command, ['scan', 'inspect', 'impact'], true) || ($command !== 'scan' && !$package)) {
+        throw new InvalidArgumentException('Expected scan, inspect, or impact. See dpe --help.');
+    }
+    $directory = getcwd();
+    $format = $command === 'impact' ? 'text' : 'json';
+    $includeSource = $command === 'impact';
+    $change = null;
+    $after = null;
+    foreach ($arguments as $argument) {
+        if ($command === 'impact' && $argument === '--change=drop-direct') {
+            $change = 'drop-direct';
+            continue;
+        }
+        if ($command === 'impact' && str_starts_with($argument, '--after=') && substr($argument, 8) !== '') {
+            $after = substr($argument, 8);
+            continue;
+        }
+        if ($argument === '--include-source') {
+            $includeSource = true;
+            continue;
+        }
+        if (str_starts_with($argument, '--format=')) {
+            $format = substr($argument, 9);
+            if (!in_array($format, ['json', 'text'], true)) {
+                throw new InvalidArgumentException('Expected --format=json or --format=text.');
+            }
+            continue;
+        }
+        if (!str_starts_with($argument, '--project=') || substr($argument, 10) === '') {
+            throw new InvalidArgumentException("Unknown argument: $argument");
+        }
+        $directory = substr($argument, 10);
+    }
+
+    if ($command === 'impact' && $change === null) {
+        throw new InvalidArgumentException('Use --change=drop-direct for the supported impact assessment.');
+    }
+    $inventory = Dpe\Inventory::read($directory, $includeSource);
+    $result = match ($command) {
+        'scan' => $inventory->scan(),
+        'impact' => $inventory->impact($package, $after),
+        'inspect' => $inventory->inspect($package),
+    };
+    echo $format === 'text'
+        ? ($command === 'impact' ? Dpe\DirectRequirementImpact::render($result) : Dpe\TextReport::render($result))
+        : json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
+} catch (Throwable $error) {
+    fwrite(STDERR, "dpe: {$error->getMessage()}\n");
+    exit(1);
+}

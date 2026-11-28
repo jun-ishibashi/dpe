@@ -1,0 +1,10 @@
+{
+  "name": "dpe-fixture/direct",
+  "version": "1.0.0",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Dpe\\Fixture\\Direct\\": "src/"
+    }
+  }
+}

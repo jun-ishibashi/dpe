@@ -1,0 +1,65 @@
+{
+  "direct": {
+    "package": "dpe-fixture/direct",
+    "purpose": "explicit static class reference",
+    "expected_evidence": "symbol",
+    "required_by_fixture": true,
+    "scope": "runtime"
+  },
+  "discovered": {
+    "package": "dpe-fixture/discovered",
+    "purpose": "auto-discovered provider registers a route",
+    "expected_evidence": "provider registration",
+    "required_by_fixture": true,
+    "scope": "runtime"
+  },
+  "disabled": {
+    "package": "dpe-fixture/disabled",
+    "purpose": "provider discovery disabled by root manifest",
+    "expected_evidence": "discovery exclusion",
+    "required_by_fixture": false,
+    "scope": "runtime"
+  },
+  "dynamic": {
+    "package": "dpe-fixture/dynamic",
+    "purpose": "class selected from environment at runtime",
+    "expected_evidence": "unresolved dynamic call and runtime observation",
+    "required_by_fixture": true,
+    "scope": "runtime"
+  },
+  "unused": {
+    "package": "dpe-fixture/unused",
+    "purpose": "no usage in fixture",
+    "expected_evidence": "no observed usage within fixture scope",
+    "required_by_fixture": false,
+    "scope": "runtime"
+  },
+  "wrapper": {
+    "package": "dpe-fixture/wrapper",
+    "purpose": "direct reference; requires transitive",
+    "expected_evidence": "symbol and dependency edge",
+    "required_by_fixture": true,
+    "scope": "runtime"
+  },
+  "transitive": {
+    "package": "dpe-fixture/transitive",
+    "purpose": "used through wrapper, not a direct requirement",
+    "expected_evidence": "dependency edge and vendor symbol",
+    "required_by_fixture": true,
+    "scope": "transitive"
+  },
+  "sideeffect": {
+    "package": "dpe-fixture/sideeffect",
+    "purpose": "Composer autoload files side effect",
+    "expected_evidence": "autoload.files and runtime observation",
+    "required_by_fixture": true,
+    "scope": "runtime"
+  },
+  "tool": {
+    "package": "dpe-fixture/tool",
+    "purpose": "dev-only executable invoked from Composer script",
+    "expected_evidence": "dev binary and composer script",
+    "required_by_fixture": true,
+    "scope": "dev"
+  }
+}

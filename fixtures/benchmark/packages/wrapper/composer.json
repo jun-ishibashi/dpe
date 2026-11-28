@@ -1,0 +1,13 @@
+{
+  "name": "dpe-fixture/wrapper",
+  "version": "1.0.0",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Dpe\\Fixture\\Wrapper\\": "src/"
+    }
+  },
+  "require": {
+    "dpe-fixture/transitive": "1.0.0"
+  }
+}

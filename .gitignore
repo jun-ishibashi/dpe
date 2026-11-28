@@ -1,0 +1,7 @@
+**/vendor/
+/results/
+.env
+.env.*
+.DS_Store
+/fixtures/benchmark/bootstrap/cache/*.php
+/fixtures/benchmark/storage/logs/*.log

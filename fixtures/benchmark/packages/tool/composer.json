@@ -1,0 +1,13 @@
+{
+  "name": "dpe-fixture/tool",
+  "version": "1.0.0",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Dpe\\Fixture\\Tool\\": "src/"
+    }
+  },
+  "bin": [
+    "bin/dpe-fixture-tool"
+  ]
+}

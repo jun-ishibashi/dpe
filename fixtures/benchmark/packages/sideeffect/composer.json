@@ -1,0 +1,13 @@
+{
+  "name": "dpe-fixture/sideeffect",
+  "version": "1.0.0",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Dpe\\Fixture\\Sideeffect\\": "src/"
+    },
+    "files": [
+      "boot.php"
+    ]
+  }
+}
