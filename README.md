@@ -17,6 +17,44 @@ Point --project at a Laravel project with composer.json and composer.lock. Add -
 
 The report distinguishes a removed declaration from a removed locked package. It also warns when a manifest and its lock have different Composer content hashes.
 
+## Real-world example
+
+Could BookStack drop its direct requirement on `laravel/socialite`? We tried this proposed change in a temporary copy of the Composer files from [BookStack at `e7d2f6b`](https://github.com/BookStackApp/BookStack/tree/e7d2f6bfe71d2bc4ad39c786e509777f578ba5f8) using DPE 0.15.0-rc.2, PHP 8.5.3, and Composer 2.9.5.
+
+    php bin/dpe impact laravel/socialite --change=drop-direct --project=/path/to/bookstack
+
+DPE returned `review-needed`. It found a remaining path through `socialiteproviders/discord` and `socialiteproviders/manager`, along with 10 references across 9 source locations. Two lines in the report give the reviewer a starting point.
+
+| DPE finding | What to verify after the change |
+| --- | --- |
+| [`app/Config/app.php:154`](https://github.com/BookStackApp/BookStack/blob/e7d2f6bfe71d2bc4ad39c786e509777f578ba5f8/app/Config/app.php#L154) | Check that the configured `Socialite` facade still resolves. |
+| [`tests/Auth/SocialAuthTest.php:259`](https://github.com/BookStackApp/BookStack/blob/e7d2f6bfe71d2bc4ad39c786e509777f578ba5f8/tests/Auth/SocialAuthTest.php#L259) | Run this test file on the changed checkout. It covers social login, registration, and account linking using mocks. |
+
+Manual review also identified provider credentials and callback URLs in [`app/Config/services.php`](https://github.com/BookStackApp/BookStack/blob/e7d2f6bfe71d2bc4ad39c786e509777f578ba5f8/app/Config/services.php#L25-L37). DPE did not list those settings. Check them and try a sign-in with an enabled provider in a test environment.
+
+We ran Composer's removal and compared the resulting lock with DPE's `--after` option. The direct requirement disappeared, Socialite stayed at `v5.30.0`, and the locked package list and versions stayed the same.
+
+On 2026-11-28, we installed the before and after lockfiles in separate BookStack checkouts. We used PHP 8.5.3, PHPUnit 12.5.38, and MySQL 8.4.11, with a separate database for each checkout. Both databases were migrated and seeded with BookStack's `DummyContentSeeder`. We ran `php vendor/bin/phpunit --testdox tests/Auth/SocialAuthTest.php` in each checkout.
+
+| SocialAuthTest coverage | Before removal | After removal |
+| --- | --- | --- |
+| Social login | Passed | Passed |
+| Social registration | Passed | Passed |
+| Account linking and unlinking | Passed | Passed |
+| Full test file | 10 passed, 72 assertions | 10 passed, 72 assertions |
+
+The suite uses mocked OAuth providers. In a separate local HTTP check, both checkouts returned the GitHub sign-in link and generated an authorization redirect to GitHub with the expected callback URL and an OAuth state parameter. This check used placeholder client credentials and stopped at the redirect. Live OAuth consent, token exchange, and the resulting BookStack session remain unverified, as does the rest of the BookStack test suite.
+
+BookStack still uses Socialite directly in its authentication code, so we would keep the explicit requirement.
+
+To reproduce the lock comparison, run these commands from the DPE checkout:
+
+    bookstack=/path/to/bookstack
+    after=$(mktemp -d)
+    cp "$bookstack/composer.json" "$bookstack/composer.lock" "$after/"
+    composer --working-dir="$after" --no-plugins --no-scripts --no-interaction remove laravel/socialite --no-install --minimal-changes
+    php bin/dpe impact laravel/socialite --change=drop-direct --project="$bookstack" --after="$after"
+
 ## Scope
 
 DPE reads project files. It does not run Composer, boot the app, run its tests, or edit source. Package use, route and template matches, and existing tests are review evidence. A project may use dynamic registration, directories, or patterns that DPE cannot follow. A clean report does not certify that removal is safe. Only review of dropping a direct production dependency is supported in this prerelease. The before/after comparison reads already supplied snapshots and does not predict an upgrade or replacement.
