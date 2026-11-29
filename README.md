@@ -30,6 +30,29 @@ Point --project at a Laravel project with composer.json and composer.lock. Add -
 
 The report distinguishes a removed declaration from a removed locked package. It also warns when a manifest and its lock have different Composer content hashes.
 
+## Example output
+
+The following are selected lines from the bundled fixtures, verified by the [PHP 8.2 CI job](https://github.com/jun-ishibashi/dpe/actions/runs/46211623447/job/141186409116). They are excerpts, not complete reports.
+
+```sh
+php bin/dpe inspect monolog/monolog --format=text --include-source --project=fixtures/laravel-mini
+```
+
+```text
+  Monolog\Logger (construction) — app/Providers/FixtureServiceProvider.php:17
+  Monolog\Handler\NullHandler (construction) — app/Providers/FixtureServiceProvider.php:17
+```
+
+```sh
+php bin/dpe impact monolog/monolog --change=drop-direct --project=fixtures/laravel-mini
+```
+
+```text
+  Project → laravel/framework → monolog/monolog
+```
+
+The first excerpt points to code to review; the second shows a remaining dependency path. Neither establishes that removing a declaration is safe.
+
 ## Real-world example
 
 Could BookStack drop its direct requirement on `laravel/socialite`? We tried this proposed change in a temporary copy of the Composer files from [BookStack at `e7d2f6b`](https://github.com/BookStackApp/BookStack/tree/e7d2f6bfe71d2bc4ad39c786e509777f578ba5f8) using DPE 0.15.0-rc.2, PHP 8.5.3, and Composer 2.9.5.
