@@ -2,6 +2,19 @@
 
 DPE helps Laravel developers review a Composer dependency before removing its direct declaration. It shows where the dependency comes from, which code and configuration refer to it, and which existing tests are worth reviewing.
 
+**Early access:** [v0.15.0-rc.2](https://github.com/jun-ishibashi/dpe/releases/tag/v0.15.0-rc.2) is available for feedback. DPE is a read-only review aid, not a guarantee that a dependency can be removed safely.
+
+## Why DPE?
+
+Composer's `why` command helps explain which packages require another package. DPE adds application-level static evidence and review candidates for a proposed removal of a direct production requirement:
+
+- Remaining dependency paths and relevant `replace`/`provide` declarations.
+- References in PHP source and supported Laravel configuration, middleware routes and templates.
+- Existing tests worth reviewing or running after the proposed change.
+- Comparison of supplied before/after Composer manifests and locks.
+
+For example, in our BookStack case study, removing the direct `laravel/socialite` declaration left the package in the lockfile via a transitive path. DPE reported `review-needed` and identified source and test references. Separate manual testing passed the targeted social authentication suite before and after the change, but BookStack still uses Socialite directly, so we would keep the explicit requirement. See [the experiment and its limitations](#real-world-example).
+
 ## Quick start
 
 Requires PHP 8.2 or newer. Download or clone this repository and run from its root. No Composer install is needed to run DPE or inspect the bundled examples.
@@ -63,7 +76,7 @@ DPE reads project files. It does not run Composer, boot the app, run its tests, 
 
     bash scripts/check-cli.sh
 
-When reporting an issue, include the DPE and PHP versions, the command, the expected and observed result, and a minimal example with credentials and private code removed.
+Early-access feedback is welcome via [GitHub Issues](https://github.com/jun-ishibashi/dpe/issues). When reporting an issue, include the DPE and PHP versions, the command, the expected and observed result, and a minimal example with credentials and private code removed.
 
 ## License
 
