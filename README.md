@@ -2,7 +2,7 @@
 
 DPE helps Laravel developers review a Composer dependency before removing its direct declaration. It shows where the dependency comes from, which code and configuration refer to it, and which existing tests are worth reviewing.
 
-**Early access:** [v0.15.0-rc.2](https://github.com/jun-ishibashi/dpe/releases/tag/v0.15.0-rc.2) is available for feedback. DPE is a read-only review aid, not a guarantee that a dependency can be removed safely.
+**Early access:** Try [v0.15.0-rc.2](https://github.com/jun-ishibashi/dpe/releases/tag/v0.15.0-rc.2) on the [BookStack example](docs/review-a-composer-pr.md) or on your own Laravel dependency removal PR. [Share what DPE helped you review](https://github.com/jun-ishibashi/dpe/issues/3). DPE reads project files. Use your normal runtime and test checks to decide whether a dependency can be removed safely.
 
 ## Why DPE?
 
