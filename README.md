@@ -30,6 +30,8 @@ Point --project at a Laravel project with composer.json and composer.lock. Add -
 
 The report distinguishes a removed declaration from a removed locked package. It also warns when a manifest and its lock have different Composer content hashes.
 
+[Try a published BookStack change](docs/review-a-composer-pr.md) to see the output on real before/after checkouts and apply the same steps to your own PR.
+
 ## Example output
 
 The following are selected lines from the bundled fixtures, verified by the [PHP 8.2 CI job](https://github.com/jun-ishibashi/dpe/actions/runs/46211623447/job/141186409116). They are excerpts, not complete reports.
